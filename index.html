@@ -11521,8 +11521,8 @@ html[lang="ar"] .blocks-zone-mark-i18n{
 #bqSplashFoot{direction:ltr;box-sizing:border-box;height:45px;position:absolute;left:0;right:0;bottom:env(safe-area-inset-bottom,0px);z-index:4;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;
   padding:0 26px 10px;font:14px/1 "LxgwHan","BQCreditSerif","Noto Serif SC",serif;color:#E6D6B0;letter-spacing:.5px;pointer-events:none}
 #bqSplashFoot b{font-weight:500}
-/* 底栏顶线：从水滴旁的闪星起头，米金色往右淡出（照小星星，尾端不放星） */
-#bqSplashFoot::before{content:"";position:absolute;left:calc(26px + 2.7em*.726 + 7px);right:26px;top:calc(2.7em*.139 - .5px);height:1px;pointer-events:none;background:linear-gradient(90deg,rgba(255,236,190,.85) 0%,rgba(230,214,176,.45) 18%,rgba(230,214,176,.32) 70%,rgba(230,214,176,0) 100%)}
+/* 底栏顶线：从水滴旁的闪星起头，米金色，闪星旁一小段稍亮、之后整条一样亮，画到右边（尾端不淡、不放星） */
+#bqSplashFoot::before{content:"";position:absolute;left:calc(26px + 2.7em*.726 + 7px);right:26px;top:calc(2.7em*.139 - .5px);height:1px;pointer-events:none;background:linear-gradient(90deg,rgba(255,236,190,.85) 0%,rgba(230,214,176,.45) 18%,rgba(230,214,176,.45) 100%)}
 #bqSplashFoot.bq-phone::before{left:calc(14px + 38px*.726 + 7px);right:14px;top:calc(38px*.139 - .5px)}
 #bqSplashFoot .fl{display:inline-flex;align-items:flex-end;line-height:1;white-space:nowrap}
 #bqSplashFoot .fl img{width:2.7em;height:2.7em;flex:none;margin:0 -.43em -3px 0}
