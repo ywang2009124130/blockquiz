@@ -10472,6 +10472,7 @@ body.bq-mask-quiet .lib-overlay,body.bq-mask-quiet .lib-overlay *{transition:non
 
 /* ===== §V19.407 题卷断链修复：九形态纸质样式（题干左对齐、选项左右横排、纯打印无控件） ===== */
 .pq-ci-list,.pq-jd-list,.pq-pf-list,.pq-ord-list,.pq-open-list{margin-top:6px;display:flex;flex-direction:column;gap:8px;padding-left:6px;}
+.pq-ci-list{gap:14px;}   /* §V1214 选择题每小题两行(题+选项),小题之间 8px 太挤:上一题选项紧贴下一题拼音,分不清哪组是哪题 */
 .pq-jd-list.pq-jd-2col{display:grid;grid-template-columns:1fr 1fr;column-gap:36px;row-gap:8px;}
 /* §V663P 流式自适应(用户定「填空题要 2 小题一排」「判断题能一排的也一排」):
    旧的 2col 是 grid 1fr 1fr——强制等分两列,只要有一条长句子就会被压折行,只好整张列表退回单列,
@@ -33351,6 +33352,8 @@ const I={
     matchExShort:'（语料中缺少足够例句，暂不能生成该题型；请在例句区添加完整句子。）',
     matchExHint:'（当前仅有 {n} 个完整例句，配对连线至少需要 3 个，请继续添加例句材料。）',
     emptyNewWords:'暂无生词。点击下方按钮新增，或回左栏粘贴后点击「🔍 识别」，或把句子拖到此处自动拆词。',
+    emptyNewWordsFr:'暂无生词。点击下方按钮新增，或在左栏粘贴语料（停手后自动识别），或把句子拖到此处自动拆词。',
+    emptyOldWordsFr:'暂无温故词。点击下方按钮新增，或在左栏粘贴语料（停手后自动识别），或把句子拖到此处自动拆词。',
     emptyOldWords:'暂无温故词。点击下方按钮新增，或回左栏粘贴后点击「🔍 识别」，或把句子拖到此处自动拆词。',
     noQuestionToLibrary:'暂无可入库的题目',noSelectableItems:'当前题卡还没有可入选的题项，请先补充语料。',needAnswerImgChoice:'请先点选正确答案（点选项字母），再入选。',needAnswerImgLink:'请把每个词都连到对应的图片（点圆点连线），再入选。',noQuestionToCopy:'暂无题目可复制',noQuestionToExport:'暂无题目可导出',
     needOneWord:'请先在语料区填写至少 1 个词语',needOneBlock:'请先拖入至少 1 块积木',
@@ -33433,6 +33436,8 @@ const I={
     matchExShort:'(Not enough complete sentences — this type cannot be generated yet. Add complete sentences in the examples area.)',
     matchExHint:'(Only {n} complete sentence(s) so far — matching needs at least 3. Add more example sentences.)',
     emptyNewWords:'No new words yet. Tap the button below to add, or paste in the left column and click “🔍 Recognize”, or drag a sentence here to split it into words.',
+    emptyNewWordsFr:'No new words yet. Tap the button below to add, or paste text in the left column (it is recognized automatically when you stop typing), or drag a sentence here to split it into words.',
+    emptyOldWordsFr:'No review words yet. Tap the button below to add, or paste text in the left column (it is recognized automatically when you stop typing), or drag a sentence here to split it into words.',
     emptyOldWords:'No review words yet. Tap the button below to add, or paste in the left column and click “🔍 Recognize”, or drag a sentence here to split it into words.',
     noQuestionToLibrary:'No question available to add to the library',noSelectableItems:'This card has no selectable items yet. Please add more materials first.',noQuestionToCopy:'No question available to copy',noQuestionToExport:'No question available to export',
     needOneWord:'Please enter at least 1 word in the corpus panel',needOneBlock:'Please drag in at least 1 block first',
@@ -33515,6 +33520,8 @@ const I={
     matchExShort:'(لا توجد جمل كاملة كافية — لا يمكن إنشاء هذا النوع بعد. أضف جملًا كاملة في منطقة الأمثلة.)',
     matchExHint:'(يوجد {n} جملة كاملة فقط — يحتاج التوصيل إلى 3 على الأقل. أضف المزيد من الأمثلة.)',
     emptyNewWords:'لا توجد كلمات جديدة بعد. اضغط الزر أدناه للإضافة، أو الصق في العمود الأيسر واضغط «🔍 تمييز»، أو اسحب جملة إلى هنا لتقسيمها إلى كلمات.',
+    emptyNewWordsFr:'لا توجد كلمات جديدة بعد. اضغط الزر أدناه للإضافة، أو الصق النص في العمود الأيسر (يتم التمييز تلقائيًا عند التوقف عن الكتابة)، أو اسحب جملة إلى هنا لتقسيمها إلى كلمات.',
+    emptyOldWordsFr:'لا توجد كلمات مراجعة بعد. اضغط الزر أدناه للإضافة، أو الصق النص في العمود الأيسر (يتم التمييز تلقائيًا عند التوقف عن الكتابة)، أو اسحب جملة إلى هنا لتقسيمها إلى كلمات.',
     emptyOldWords:'لا توجد كلمات مراجعة بعد. اضغط الزر أدناه للإضافة، أو الصق في العمود الأيسر واضغط «🔍 تمييز»، أو اسحب جملة إلى هنا لتقسيمها إلى كلمات.',
     noQuestionToLibrary:'لا يوجد سؤال لإضافته إلى المكتبة',noSelectableItems:'لا توجد عناصر قابلة للاختيار في هذه البطاقة بعد. يرجى إضافة مزيد من المواد أولاً.',noQuestionToCopy:'لا يوجد سؤال لنسخه',noQuestionToExport:'لا يوجد سؤال لتصديره',
     needOneWord:'يرجى إدخال كلمة واحدة على الأقل في لوحة المواد',needOneBlock:'يرجى سحب مكعب واحد على الأقل أولاً',
@@ -47481,6 +47488,9 @@ function renderPaperQuestion(q, displayNum){
       let right;
       if(rp.hasImg && rp.imgSrc){
         right = `<img class="pq-img" src="${rp.imgSrc}" alt="${escapeHtmlMyq(rp.en||('图'+(k+1)))}"/>`;
+      }else if(/[\u3400-\u9fff]/.test(String(rp.en||'')) && !hideCnPy){
+        /* §V1214 右栏是中文(问答对话的答句)就按中文排:带拼音、中文字号,和左栏问句一致;原来一律当英文排,没拼音、字也小 */
+        right = `<span class="pq-cn">${withPinyin(rp.en)}</span>`;
       }else{
         right = `<span class="pq-en">${escapeHtmlMyq(rp.en)}</span>`;
       }
@@ -49387,6 +49397,7 @@ function renderLibPaper(){
   wireHeaderSectionDrag();   // §V13.3.9 A4 表头分区可拖动顺序
   if(typeof wireCardRowDrag==='function') wireCardRowDrag();   // §V18.97 图文要点/目标列表卡位拖动(甲方案)
   wireHeaderA4Edit();        // §V16.20 A4 直接编辑回写
+  try{ window._bqPlaceScoreNotes(); }catch(_eSN){}   /* §V1214 分页前先把计分说明放到位:原来只在下一帧挪(中文行→英文行末),分页验收量的是挪之前的题干(多一行 33px),页尾该跟的题项被推到下页 */
   if(typeof myqPaginate==='function' && !window._myqSkipPaginate) myqPaginate();   // §V18 将长纸切分为多页（打印时跳过，走干净单张）
   // §V18.27 分页会搬移/替换表头与徽标节点，导致之前绑的徽标拖拽在最终 DOM 上失效（刚生成点不动，放大/复原后才好）。
   //   分页后对最终 DOM 重新绑定一次 A4 编辑与徽标拖拽。
@@ -50033,8 +50044,13 @@ function myqPaginate(){
        原时序是渲染(单列)→分页验收(按视觉行搬)→并排(rAF/字体后)——验收时每条各占一行,回搬一次搬一条,
        页尾剩 (1) 孤条、下页 (2)(3) 并排 (4) 独行=乱。现在分页前先跑 _fit2col:
        验收看到的视觉行就是最终的并排行——(1)(2) 一行、(3)(4) 一行,逐行搬运整行整行走,跨页两边都是成对的。 */
+    src.style.display='';   /* §V1214 先显示原稿再排并排:原稿此刻还是 display:none(上一轮分页藏起来的),_fit2col 什么都量不到→全部退回单列,「并排先行」等于没跑 */
     try{ window._bqFit2col && window._bqFit2col(); }catch(_eF2){}
-    src.style.display='';
+  }else{
+    /* §V1214 首次分页也要「并排先行」(轻搭台实测):上面那次 _fit2col 只在重新分页分支里跑,首次出卷时跳过——
+       同步验收按单列量(判断题 4 行高 333),判定下一题只装得下题干;随后包装器才排并排(2 行高 220),页尾凭空空出 110px、题项全被推到下页。
+       精工区靠 350ms 二次验收补回;轻搭台镜像是当场克隆的,补不上。 */
+    try{ window._bqFit2col && window._bqFit2col(); }catch(_eF3){}
   }
   // 真实 A4：210×297mm @96dpi；内边距与打印一致 6/14/6 mm
   const {W:A4_W, H:A4_H, PAD_T, PAD_S, PAD_B}=_bqPD();   /* §V1008 纸张尺寸随 A4/A5 设置(原 794/1123/23/53/38 即 A4 档) */   /* §V663M 底部留白 23→38(用户定:页尾最低位置要控制在页码那一排的上方)。页码徽记 absolute bottom:5mm、行高约 13px→顶边距页底约 32px;内容区底边 = 1123-38 = 1085,稳在页码上方 6px。分页与验收同用这一把尺。 */
@@ -52919,6 +52935,9 @@ window._bqEffDim=function(){ return window._myqDimKey || (!(window.S&&S.bqMultiO
         return;
       }
       const half=(L.clientWidth - 36)/2;
+      /* §V1214 量宽要除掉页面缩放:分好的页是 transform:scale(0.7) 显示的,rect 宽被缩小、clientWidth 不缩——同一条在原稿上判 full、在页面上判 half,
+         分页验收按原稿的结论排,最终卷面却按页面的结论显示→页尾平白空出一截(轻搭台实测)。 */
+      const _sc=(function(){ const w=L.getBoundingClientRect().width, c=L.clientWidth; return (w>0&&c>0)?(w/c):1; })();
       const probe=document.createElement('div');
       probe.style.cssText='position:fixed;left:0;top:0;white-space:nowrap;display:inline-block;width:auto;visibility:hidden;pointer-events:none;z-index:-1;';
       L.appendChild(probe);
@@ -52935,7 +52954,7 @@ window._bqEffDim=function(){ return window._myqDimKey || (!(window.S&&S.bqMultiO
             x.style.display='inline-block'; x.style.width='auto'; x.style.flex='0 0 auto'; x.style.minWidth='0'; flat(x); }); };
           flat(c);
           probe.appendChild(c);
-          need.push(c.getBoundingClientRect().width);
+          need.push(c.getBoundingClientRect().width/_sc);
           c.remove();
         });
       } finally { probe.remove(); }
@@ -55426,7 +55445,7 @@ function zoneMarkWave(){
     if(!el) return;
     el.innerHTML = '';
     if(!list.length){
-      el.innerHTML = '<div class="cv2-empty">' + T(kind==='new'?'emptyNewWords':'emptyOldWords') + '</div>';
+      const _fr=!!(el.closest&&el.closest('.fr-cvhost')); el.innerHTML = '<div class="cv2-empty">' + T(kind==='new'?(_fr?'emptyNewWordsFr':'emptyNewWords'):(_fr?'emptyOldWordsFr':'emptyOldWords')) + '</div>';   /* §V1214 轻搭台没有「识别」按钮(自动识别),提示语另写 */
       attachWordContainerDrop(el, kind);
       return;
     }
@@ -60734,6 +60753,10 @@ html.bq-front #tour-invite, html.bq-front #bq-save-toast, html.bq-front #bqSnapP
 .fr-rcg.busy{ background:#EDE4FF; color:#6D28D9; border-color:#C9B8F5; animation:frRcg 1s ease-in-out infinite; }
 .fr-rcg.done{ background:#ECFDF3; color:#15803D; border-color:#A7E3BD; }
 @keyframes frRcg{ 0%,100%{ opacity:1 } 50%{ opacity:.55 } }
+/* §V1214 编辑台窄(约 540px):配对题项框按可用宽度平分,不再写死 400px(问答对话左右两栏+连线区=920px,右栏被截、要横拖才看得到) */
+.fr-edb #magic-canvas .dc-pair-item-cell{ flex:1 1 0; min-width:0; }
+.fr-edb #magic-canvas .dc-pair-item-cell .dc-pair-input-wrap{ flex:1 1 auto; width:auto !important; min-width:0; max-width:none; resize:none; }
+.fr-edb #magic-canvas .dc-fgrid.dc-link-mode{ grid-template-columns:22px minmax(0,1.4fr) 30px 22px minmax(0,1fr) 20px !important; column-gap:6px !important; }
 </style>
 <script id="fr-js">
 /* §V1008 二维码生成（qrcode-generator 1.4.4，Kazuhiko Arase，MIT 许可）——给「每人一页」接口用 */
@@ -63183,7 +63206,9 @@ var qrcode = function() {
     }catch(_e){ return ()=>{}; }
   }
   function retract(uid){ try{ if(uid&&typeof _bqRetractQuestion==='function') _bqRetractQuestion(uid); }catch(_e){} }
-  function dropSid(P,sid){ if(P.items[sid]) retract(P.items[sid]); const tt=(P.t||{})[sid]; if(tt){ ['mid','high'].forEach(k=>{ if(tt[k]) retract(tt[k]); }); } if(P.t) delete P.t[sid]; delete P.items[sid]; delete P.form[sid]; delete P.cards[sid]; }
+  function dropSid(P,sid){ const _bw=!!(P.borrow&&P.borrow[sid]); if(P.borrow) delete P.borrow[sid];   /* §V1214 借用统一卷的题:只撤登记,不撤题(题还在统一卷上) */
+    if(!_bw){ if(P.items[sid]) retract(P.items[sid]); const tt=(P.t||{})[sid]; if(tt){ ['mid','high'].forEach(k=>{ if(tt[k]) retract(tt[k]); }); } }
+    if(P.t) delete P.t[sid]; delete P.items[sid]; delete P.form[sid]; delete P.cards[sid]; }
   /* 把题卷 d 对齐到结构：多的撤、缺的出、顺序照结构 */
   async function reconcile(d){
     const P=paperOf(d);
@@ -63192,9 +63217,17 @@ var qrcode = function() {
       if(s.id in P.items) continue;
       if(!s.form) continue;   /* 写法还没选 → 先不出题 */
       let r=null;
-      for(let k=0;k<3;k++){ r=await genOne(s.type,d,null,[s.form],true); if(!r.dup) break; }
+      /* §V1214 小组卷满分和统一卷一样(同 10-31 每人一页「满分肯定要一样」):小组卷这块积木出的题,分数要等于统一卷同一块积木那道;
+         对不上就重抽,抽 4 次还不行(或语料不够出新题)就借用统一卷那道题。 */
+      const S0=(d!=='S')?paperOf('S'):null, own=S0&&S0.items[s.id]&&S0.form[s.id]===s.form?S0.items[s.id]:null, target=own?scoreOf(own):null;
+      try{ const rec=own&&(window.finalQuizBank||[]).find(q=>q&&q.uid===own); const se=parseFloat(rec&&rec.scoreEach); FR._needItems=(target!=null&&se>0)?Math.round(target/se):0; }catch(_e){}
+      for(let k=0;k<(target!=null?4:3);k++){ r=await genOne(s.type,d,null,[s.form],true); if(r.dup) continue; if(!r.uid||target==null||scoreOf(r.uid)===target) break;
+        retract(r.uid); try{ ['mid','high'].forEach(x=>{ if(r.t&&r.t[x]) retract(r.t[x]); }); }catch(_e){} r={form:r.form,msg:'抽不出同样分数的题。'}; }
+      FR._needItems=0;
       if(r.dup) r={form:s.form,msg:'语料不够，这块积木出的题和已有的题重复了。'};
       if(r.exhausted) r={msg:'这块积木没有这种写法。'};
+      if(!r.uid&&own){ r={uid:own, form:S0.form[s.id], t:Object.assign({},(S0.t||{})[s.id]||{}), card:S0.cards[s.id]||null, borrowed:true}; }
+      P.borrow=P.borrow||{}; if(r.borrowed) P.borrow[s.id]=true; else delete P.borrow[s.id];
       P.items[s.id]=r.uid||null; P.form[s.id]=r.form||null; if(r.card) P.cards[s.id]=r.card; else delete P.cards[s.id];
       P.t=P.t||{}; P.t[s.id]=r.t||{};
       s.err=s.err||{}; s.err[d]=r.uid?'':(r.msg||''); ['mid','high'].forEach(k=>{ s.err[d+'|'+k]=(r.terr&&r.terr[k])||''; });
@@ -63239,7 +63272,9 @@ var qrcode = function() {
     let html='';
     FR._inMirror=true;
     try{
-      withPaperKeys(d,()=>{ renderLibPaper(); const row=document.getElementById('myqPageRow'); if(!row) return;
+      withPaperKeys(d,()=>{ renderLibPaper(); try{ renderLibPaper(); }catch(_e2){}   /* §V1214 连排两次:第二次走引擎「重新分页」路径(先排并排、再按真实行高验收)。
+           只排一次时,同步验收在并排之前跑(按单列量)、克隆又在延时二验之前——页尾该跟的题项被推到下页(轻搭台实测:连词成句题干孤在页1、下面空 110px)。 */
+        const row=document.getElementById('myqPageRow'); if(!row) return;
         const suf=sfx();
         html=[...row.querySelectorAll('.myq-page')].map(pg=>{ const c=pg.cloneNode(true); c.style.visibility=''; c.removeAttribute('id');
           c.querySelectorAll('[contenteditable]').forEach(e=>e.setAttribute('contenteditable','false'));
@@ -63252,8 +63287,12 @@ var qrcode = function() {
     if(!shown) ov.classList.remove('bq-measure-only');
     return html;
   }
+  /* §V1214 文楷/拼音字体先到位再排卷:字体是用到才下载的(文楷 8.6MB),没到之前用备用字体量宽量高,并排和分页都会算错。
+     到位后整份重排一次。 */
+  FR._fontsReal=false;
+  try{ if(document.fonts&&document.fonts.load){ Promise.all([document.fonts.load('16px LxgwHan','汉字题卷'),document.fonts.load('16px LxgwPY','hàn zì')]).then(()=>{ FR._fontsReal=true; },()=>{ FR._fontsReal=true; }).then(()=>{ setTimeout(()=>{ try{ if(active()&&!FR.busy) renderPaper(); }catch(_e){} },30); }); } else FR._fontsReal=true; }catch(_eF){ FR._fontsReal=true; }
   function renderPaper(){
-    const d=FR.cur; const fontsOK=!!window._bqFontsOK;
+    const d=FR.cur; const fontsOK=!!window._bqFontsOK && FR._fontsReal;
     const html=mirror(d); if(html===null) return;
     const st=pagesEl.scrollTop;
     if(html){ pagesEl.innerHTML=html; fitPages(); }
