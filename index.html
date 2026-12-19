@@ -63838,5 +63838,313 @@ var qrcode = function() {
   var tries=0, t=setInterval(function(){ syncAll(false); if(++tries>40||document.querySelector('#front-view .fr-top .zlg')) { syncAll(false); clearInterval(t); } },500);
 })();
 </script>
+<script id="bq-acct-js">
+/* §V1219 轻搭台接中文坊共用登录 + 账户侧栏 + 《跨越丝路》语料导入
+   - 登录一律用主站 zwf-login.js（不自己做登录表单）；按需加载：浏览器存着登录状态、或老师点了头像才加载，访客零请求。
+   - 右上角一颗圆形头像：没登录点了弹屏中登录框 ZWFLogin.open('in')；登录后点了开账户侧栏。
+   - 账户侧栏照中文坊 12-16、12-17 来信统一：品牌行＋×／「账户」名字卡（称呼＋阿联酋四色点、@用户名、邮箱、等级行＋✎）／退出登录（右下角描边胶囊）。
+     颜色跟小积木的紫色系；头像光圈用共用 ZWFRing.auto(el,'blockquiz')。称呼、用户名、头像只读，改在 ZWFLogin.setName() 共用框里。
+   - 语料区头部「从跨越丝路导入」：只给带阿联酋标或管理员的账户显示（数据库 RLS 也把关）。表 kysl_lessons，一课一行。
+     选册、选课、女校版／男校版、课时，导入＝把词语和例句填进「新知语料」并填题卷名，随后照常自动识别。 */
+(function(){
+  if(window.__bqAcct) return; window.__bqAcct=1;
+  var ZWF_JS='https://www.zhongwenfang.com/zwf-login.js', RING_JS='https://www.zhongwenfang.com/zwf-ring.js', PROD='blockquiz';
+  var TOKEN_KEY='sb-nodilexnuxlqzarhjmda-auth-token';
+  function L(){ try{ return (typeof lang!=='undefined'&&lang)||'zh'; }catch(e){ return 'zh'; } }
+  var TX={
+    zh:{account:'账户',signin:'登录',signout:'退出登录',edit:'修改称呼与头像',close:'关闭',noname:'未设称呼',
+        basic:'普通会员',plus:'高级会员',studio:'专业会员',admin:'👑 管理员',all:'全站',until:'到',
+        kBtn:'从跨越丝路导入',kTitle:'从《跨越丝路》导入语料',kSearch:'搜索课名',kGirl:'女校版',kBoy:'男校版',kVer:'版本',kKs:'课时',kAll:'全部',kKsN:'第{n}课时',
+        kWords:'词语',kSents:'例句',kGo:'导入到语料区',kNote:'导入后会替换「新知语料」里原有的内容，题卷名也会改成这一课。',kPick:'请在左边选一课。',
+        kLoading:'正在读取…',kNone:'没有读到语料。请确认账户带阿联酋标，或稍后再试。',kErr:'语料没有读取成功，请稍后再试。',kLesson:'第{n}课',kDone:'已导入，正在识别…',kSource:'跨越丝路',kNeedLogin:'请先登录。'},
+    en:{account:'Account',signin:'Sign in',signout:'Sign out',edit:'Edit name and photo',close:'Close',noname:'Name not set',
+        basic:'Basic member',plus:'Plus member',studio:'Studio member',admin:'👑 Administrator',all:'All sites',until:'until',
+        kBtn:'Import from Silk Road',kTitle:'Import from Crossing the Silk Road',kSearch:'Search lessons',kGirl:'Girls’ school',kBoy:'Boys’ school',kVer:'Version',kKs:'Period',kAll:'All',kKsN:'Period {n}',
+        kWords:'Words',kSents:'Sentences',kGo:'Import to corpus',kNote:'Importing replaces the current New Corpus text and renames the quiz after this lesson.',kPick:'Choose a lesson on the left.',
+        kLoading:'Loading…',kNone:'No content was returned. Please make sure your account has the UAE badge, or try again later.',kErr:'The content could not be loaded. Please try again later.',kLesson:'Lesson {n}',kDone:'Imported. Recognizing…',kSource:'Silk Road',kNeedLogin:'Please sign in first.'},
+    ar:{account:'الحساب',signin:'تسجيل الدخول',signout:'تسجيل الخروج',edit:'تعديل الاسم والصورة',close:'إغلاق',noname:'لم يُعيَّن الاسم',
+        basic:'عضو أساسي',plus:'عضو Plus',studio:'عضو Studio',admin:'👑 مسؤول الموقع',all:'جميع المواقع',until:'حتى',
+        kBtn:'استيراد من طريق الحرير',kTitle:'استيراد من «عبر طريق الحرير»',kSearch:'ابحث عن درس',kGirl:'نسخة البنات',kBoy:'نسخة البنين',kVer:'النسخة',kKs:'الحصة',kAll:'الكل',kKsN:'الحصة {n}',
+        kWords:'الكلمات',kSents:'الجمل',kGo:'استيراد إلى المحتوى',kNote:'سيحلّ الاستيراد محلّ النص الحالي في «المحتوى الجديد»، ويُغيَّر اسم الاختبار إلى هذا الدرس.',kPick:'اختر درسًا من القائمة.',
+        kLoading:'جارٍ التحميل…',kNone:'لم يُعثر على محتوى. تأكّد من أن حسابك يحمل شارة الإمارات، أو حاول لاحقًا.',kErr:'تعذّر تحميل المحتوى، حاول لاحقًا.',kLesson:'الدرس {n}',kDone:'تم الاستيراد، جارٍ التعرّف…',kSource:'طريق الحرير',kNeedLogin:'يُرجى تسجيل الدخول أولًا.'}
+  };
+  function t(k,o){ var s=(TX[L()]||TX.zh)[k]; if(s==null) s=TX.zh[k]||k; if(o) for(var x in o) s=s.split('{'+x+'}').join(o[x]); return s; }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+  /* ---------- 样式 ---------- */
+  var css=''+
+  '.ba-av{position:relative;width:38px;height:38px;border-radius:50%;flex:none;border:0;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;'+
+    'background:rgba(255,255,255,.9);box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(124,58,237,.45),0 3px 8px rgba(76,29,149,.18);color:#6d28d9;font:700 16px/1 "LxgwHan","Noto Sans SC",sans-serif;}'+
+  '.ba-av svg{width:20px;height:20px;fill:none;stroke:#7c3aed;stroke-width:1.8;stroke-linecap:round}'+
+  '.ba-av.has-img{background-size:cover;background-position:center}'+
+  '.ba-av .ba-ini{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.18)}'+
+  '.fr-top .ba-av{margin-left:6px}'+
+  '#ba-mask{position:fixed;inset:0;background:rgba(40,16,80,.16);z-index:99990;opacity:0;pointer-events:none;transition:opacity .2s}'+
+  '#ba-mask.on{opacity:1;pointer-events:auto}'+
+  '#ba-side{position:fixed;top:0;bottom:0;right:0;width:340px;max-width:92vw;z-index:99991;display:flex;flex-direction:column;box-sizing:border-box;padding:16px 18px 18px;'+
+    'background:linear-gradient(180deg,#fbf8ff,#f3ecff);border-left:1px solid rgba(124,58,237,.22);box-shadow:-12px 0 34px rgba(76,29,149,.16);transform:translateX(105%);transition:transform .25s ease;overflow-y:auto;color:#3b2468;font-family:"Sora","Noto Sans SC",sans-serif}'+
+  '#ba-side.on{transform:none}'+
+  'html[dir=rtl] #ba-side{right:auto;left:0;border-left:0;border-right:1px solid rgba(124,58,237,.22);box-shadow:12px 0 34px rgba(76,29,149,.16);transform:translateX(-105%)}'+
+  'html[dir=rtl] #ba-side.on{transform:none}'+
+  '#ba-side .ba-brand{display:flex;align-items:center;justify-content:center;gap:8px;position:relative;height:40px;font:600 16px/1 "LxgwHan","Noto Sans SC",sans-serif;color:#4c1d95;letter-spacing:1px}'+
+  '#ba-side .ba-brand img{height:30px}'+
+  '#ba-side .ba-x{position:absolute;right:0;top:50%;transform:translateY(-50%);width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:#6d28d9;font-size:20px;cursor:pointer}'+
+  'html[dir=rtl] #ba-side .ba-x{right:auto;left:0}'+
+  '#ba-side .ba-x:hover{background:rgba(124,58,237,.10)}'+
+  '#ba-side .ba-h{display:flex;align-items:center;gap:7px;margin:18px 2px 8px;font-size:13px;color:#6b5a8e;letter-spacing:1px}'+
+  '#ba-side .ba-h svg{width:15px;height:15px;fill:none;stroke:#7c3aed;stroke-width:1.8;stroke-linecap:round}'+
+  '#ba-side .ba-card{position:relative;display:flex;gap:12px;align-items:flex-start;padding:14px 40px 14px 14px;border-radius:16px;background:#fff;box-shadow:0 6px 18px rgba(76,29,149,.08);border:1px solid rgba(124,58,237,.14)}'+
+  'html[dir=rtl] #ba-side .ba-card{padding:14px 14px 14px 40px}'+
+  '#ba-side .ba-card .ba-av{width:46px;height:46px;font-size:19px;cursor:default}'+
+  '#ba-side .ba-info{min-width:0;flex:1}'+
+  '#ba-side .ba-nm{font:700 16px/1.35 "LxgwHan","Noto Sans SC",sans-serif;color:#2e1a57;overflow-wrap:anywhere}'+
+  '#ba-side .ba-nm .ba-nw{white-space:nowrap}'+
+  '#ba-side .ba-un{font-size:12.5px;color:#7c3aed;margin-top:2px;overflow-wrap:anywhere}'+
+  '#ba-side .ba-em{font-size:12.5px;color:#6b5a8e;margin-top:3px;overflow-wrap:anywhere}'+
+  '#ba-side .ba-lv{font-size:12.5px;color:#4c1d95;margin-top:6px;white-space:nowrap;font-weight:600}'+
+  '#ba-side .ba-ed{position:absolute;top:10px;right:10px;width:28px;height:28px;border:0;border-radius:50%;background:transparent;color:#7c3aed;font-size:16px;cursor:pointer}'+
+  'html[dir=rtl] #ba-side .ba-ed{right:auto;left:10px}'+
+  '#ba-side .ba-ed:hover{background:rgba(124,58,237,.10)}'+
+  '.uae4{display:inline-flex;gap:3px;vertical-align:middle;direction:ltr;margin-inline-start:6px;position:relative;top:-1px}'+
+  '.uae4 i{width:7px;height:7px;border-radius:50%;display:block}'+
+  '.uae4 i:nth-child(1){background:#EF3340}.uae4 i:nth-child(2){background:#009739}.uae4 i:nth-child(3){background:#fff;box-shadow:inset 0 0 0 1px #bdbdbd}.uae4 i:nth-child(4){background:#000}'+
+  '#ba-side .ba-gap{flex:1}'+
+  '#ba-side .ba-foot{display:flex;justify-content:flex-end;padding-top:14px}'+
+  'html[dir=rtl] #ba-side .ba-foot{justify-content:flex-start}'+
+  '#ba-side .ba-out{display:inline-flex;align-items:center;gap:7px;height:42px;padding:0 18px;border-radius:21px;border:1px solid rgba(124,58,237,.45);background:rgba(255,255,255,.75);color:#5b21b6;font:600 14px/1 "Sora","Noto Sans SC",sans-serif;cursor:pointer}'+
+  '#ba-side .ba-out:hover{background:#fff;border-color:#7c3aed}'+
+  '#ba-side .ba-out svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}'+
+  'html[dir=rtl] #ba-side .ba-out svg{transform:scaleX(-1)}'+
+  /* 跨越丝路导入 */
+  '.ct-btn.kysl-btn{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}'+
+  '.ct-btn.kysl-btn .uae4{margin:0}'+
+  '#kysl-mask{position:fixed;inset:0;z-index:99995;background:rgba(40,16,80,.22);display:none}'+
+  '#kysl-mask.on{display:block}'+
+  '#kysl-dlg{position:fixed;z-index:99996;width:min(920px,94vw);height:min(600px,86vh);left:50%;top:50%;transform:translate(-50%,-50%);display:none;flex-direction:column;background:#fbf8ff;border-radius:20px;box-shadow:0 24px 60px rgba(46,16,101,.28);border:1px solid rgba(124,58,237,.2);overflow:hidden;color:#2e1a57;font-family:"Sora","Noto Sans SC",sans-serif}'+
+  '#kysl-dlg.on{display:flex}'+
+  '#kysl-dlg .kd-hd{flex:none;display:flex;align-items:center;gap:10px;padding:12px 14px 12px 20px;background:linear-gradient(90deg,#7c3aed,#a855f7);color:#fff;cursor:move;user-select:none}'+
+  '#kysl-dlg .kd-hd b{font:700 16px/1.2 "LxgwHan","Noto Sans SC",sans-serif;letter-spacing:1px}'+
+  '#kysl-dlg .kd-hd .kd-sp{flex:1}'+
+  '#kysl-dlg .kd-hd input{width:200px;height:32px;border-radius:16px;border:0;padding:0 14px;font-size:13px;outline:none;color:#2e1a57;cursor:text}'+
+  '#kysl-dlg .kd-x{width:32px;height:32px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:18px;cursor:pointer}'+
+  '#kysl-dlg .kd-x:hover{background:rgba(255,255,255,.32)}'+
+  '#kysl-dlg .kd-bd{flex:1;display:flex;min-height:0}'+
+  '#kysl-dlg .kd-list{width:330px;flex:none;overflow-y:auto;padding:10px 12px 16px;border-inline-end:1px solid rgba(124,58,237,.14)}'+
+  '#kysl-dlg .kd-book{margin:10px 4px 6px;font:700 13px/1 "Sora",sans-serif;color:#7c3aed;letter-spacing:1px}'+
+  '#kysl-dlg .kd-ls{display:block;width:100%;text-align:start;border:0;background:transparent;border-radius:10px;padding:8px 10px;font:15px/1.3 "LxgwHan","Noto Sans SC",sans-serif;color:#2e1a57;cursor:pointer}'+
+  '#kysl-dlg .kd-ls small{color:#8b7bb0;font-family:"Sora",sans-serif;font-size:12px;margin-inline-end:8px}'+
+  '#kysl-dlg .kd-ls:hover{background:rgba(124,58,237,.08)}'+
+  '#kysl-dlg .kd-ls.on{background:#ede4ff;color:#4c1d95;font-weight:700}'+
+  '#kysl-dlg .kd-main{flex:1;min-width:0;display:flex;flex-direction:column;padding:16px 20px}'+
+  '#kysl-dlg .kd-empty{margin:auto;color:#8b7bb0;font-size:14px;text-align:center;line-height:1.7}'+
+  '#kysl-dlg .kd-tt{font:700 20px/1.3 "LxgwHan","Noto Sans SC",sans-serif;color:#2e1a57}'+
+  '#kysl-dlg .kd-tt small{display:block;font:12px/1.6 "Sora",sans-serif;color:#8b7bb0;font-weight:400}'+
+  '#kysl-dlg .kd-row{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap;font-size:13px;color:#6b5a8e}'+
+  '#kysl-dlg .kd-seg{display:inline-flex;border-radius:16px;border:1px solid rgba(124,58,237,.35);overflow:hidden}'+
+  '#kysl-dlg .kd-seg button{border:0;background:#fff;padding:6px 14px;font-size:13px;color:#5b21b6;cursor:pointer}'+
+  '#kysl-dlg .kd-seg button+button{border-inline-start:1px solid rgba(124,58,237,.25)}'+
+  '#kysl-dlg .kd-seg button.on{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff}'+
+  '#kysl-dlg .kd-pv{flex:1;min-height:0;overflow-y:auto;margin-top:12px;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid rgba(124,58,237,.12)}'+
+  '#kysl-dlg .kd-sub{font-size:12.5px;color:#7c3aed;font-weight:700;margin:2px 0 8px}'+
+  '#kysl-dlg .kd-sub+.kd-sub,#kysl-dlg .kd-ws+.kd-sub{margin-top:14px}'+
+  '#kysl-dlg .kd-ws{display:flex;flex-wrap:wrap;gap:6px}'+
+  '#kysl-dlg .kd-w{padding:4px 10px;border-radius:12px;background:#f3ecff;font:15px/1.4 "LxgwHan","Noto Sans SC",sans-serif;color:#3b2468}'+
+  '#kysl-dlg .kd-w i{font-style:normal;font-size:11px;color:#8b7bb0;margin-inline-start:5px;font-family:"Sora",sans-serif}'+
+  '#kysl-dlg .kd-w.t1{background:#ede4ff}#kysl-dlg .kd-w.t2{background:#e0f2fe}#kysl-dlg .kd-w.t3{background:#fef3c7}'+
+  'html[dir=rtl] #kysl-dlg .kd-s{text-align:right}'+
+  '#kysl-dlg .kd-s{font:15px/1.8 "LxgwHan","Noto Sans SC",sans-serif;color:#2e1a57}'+
+  '#kysl-dlg .kd-ft{flex:none;display:flex;align-items:center;gap:14px;margin-top:12px}'+
+  '#kysl-dlg .kd-note{flex:1;font-size:12.5px;color:#8b7bb0;line-height:1.5}'+
+  '#kysl-dlg .kd-go{height:42px;padding:0 22px;border:0;border-radius:21px;background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;font:700 14px/1 "Sora","Noto Sans SC",sans-serif;cursor:pointer;box-shadow:0 6px 16px rgba(124,58,237,.3)}'+
+  '#kysl-dlg .kd-go:disabled{opacity:.5;cursor:default}'+
+  '#kysl-dlg .kd-msg{font-size:13px;color:#b91c1c}';
+  var st=document.createElement('style'); st.id='bq-acct-css'; st.textContent=css; document.head.appendChild(st);
+
+  /* ---------- 按需加载共用脚本 ---------- */
+  var loadP=null;
+  function addJs(src){ return new Promise(function(ok,no){ var s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=no; document.head.appendChild(s); }); }
+  var hooked=false;
+  function hookAuth(){ if(hooked||!window.ZWFLogin) return; hooked=true; try{ ZWFLogin.setLang(L()); }catch(e){} try{ ZWFLogin.onAuth(function(){ refresh(); }); }catch(e){} }
+  function loadZWF(){ if(window.ZWFLogin){ if(!hooked){ hookAuth(); refresh(); } return Promise.resolve(); } if(loadP) return loadP;
+    loadP=addJs(ZWF_JS).then(function(){ hookAuth();
+      return window.ZWFRing?null:addJs(RING_JS).catch(function(){}); }).then(function(){ refresh(); });
+    return loadP; }
+  function hasToken(){ try{ return !!localStorage.getItem(TOKEN_KEY); }catch(e){ return false; } }
+
+  /* ---------- 状态 ---------- */
+  var M=null, EMAIL='', UID='';
+  var COLORS=[['#F7B6CB','#E58AAE'],['#C9B4F2','#9E84DF'],['#A8E0C8','#5FBF9A'],['#A9DBF5','#5FAFE0'],['#FFC9A8','#F08C64']];
+  function hashColor(id){ var h=0; id=String(id||''); for(var i=0;i<id.length;i++) h=(h*31+id.charCodeAt(i))>>>0; return COLORS[h%5]; }
+  var ICON_PERSON='<svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 19.5c1.2-3.6 4-5.4 7.2-5.4s6 1.8 7.2 5.4"/></svg>';
+  function paintAv(el){
+    if(!el) return; el.classList.remove('has-img'); el.style.backgroundImage=''; el.style.background='';
+    if(!M||M.level==='guest'){ el.innerHTML=ICON_PERSON; el.title=t('signin'); return; }
+    el.title=M.name||t('account');
+    if(M.avatar){ el.innerHTML=''; el.classList.add('has-img'); el.style.backgroundImage='url("'+String(M.avatar).replace(/"/g,'%22')+'")'; }
+    else{ var c=M.admin?['#F6D78E','#C99640']:hashColor(M.miao_no||UID); el.style.background='linear-gradient(135deg,'+c[0]+','+c[1]+')';
+      el.innerHTML='<span class="ba-ini">'+esc((M.name||'').trim().charAt(0)||'')+'</span>'; if(!M.name) el.innerHTML=ICON_PERSON.replace('stroke:#7c3aed',''); }
+    try{ if(window.ZWFRing) ZWFRing.auto(el,PROD); }catch(e){}
+  }
+  function lvText(){
+    if(!M) return ''; if(M.admin) return t('admin');
+    var d=M.expires_at?String(M.expires_at).slice(0,10):'', all=M.scope==='all'?' · '+t('all'):'';
+    var dd=d?(' · '+t('until')+' '+(L()==='ar'?'<bdi dir="ltr">'+esc(d)+'</bdi>':esc(d))):'';
+    if(M.level==='studio') return esc(t('studio'))+all+dd;
+    if(M.level==='plus') return esc(t('plus'))+all+dd;
+    return esc(t('basic'));
+  }
+  function nameHTML(){
+    var n=(M&&M.name||'').trim(); var dots=M&&M.uae?'<span class="uae4" aria-hidden="true"><i></i><i></i><i></i><i></i></span>':'';
+    if(!n) return '<span class="ba-nw" style="color:#8b7bb0;font-weight:400">'+esc(t('noname'))+dots+'</span>';
+    var k=n.lastIndexOf(' '); var head,tail; if(k>0){ head=n.slice(0,k+1); tail=n.slice(k+1); } else { head=n.slice(0,-1); tail=n.slice(-1); }
+    return esc(head)+'<span class="ba-nw">'+esc(tail)+dots+'</span>';
+  }
+
+  /* ---------- 头像按钮 ---------- */
+  function ensureBtn(){
+    var top=document.querySelector('#front-view .fr-top'); if(!top) return null;
+    var b=top.querySelector('.ba-av'); if(b) return b;
+    b=document.createElement('button'); b.type='button'; b.className='ba-av ba-top'; b.setAttribute('aria-label','Account');
+    top.appendChild(b); paintAv(b);
+    b.addEventListener('click',function(){ loadZWF().then(function(){ if(M&&M.level!=='guest') openSide(); else { try{ ZWFLogin.open('in'); }catch(e){} } }); });
+    return b;
+  }
+
+  /* ---------- 侧栏 ---------- */
+  var side=null, mask=null;
+  function logoSrc(){ var i=document.querySelector('#bqSplashFoot img'); return i?i.src:'https://www.zhongwenfang.com/icon-192.png'; }
+  function buildSide(){
+    if(side) return; mask=document.createElement('div'); mask.id='ba-mask'; side=document.createElement('aside'); side.id='ba-side';
+    document.body.appendChild(mask); document.body.appendChild(side);
+    mask.addEventListener('click',closeSide);
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&side.classList.contains('on')) closeSide(); });
+  }
+  function renderSide(){
+    if(!side) return;
+    side.innerHTML='<div class="ba-brand"><img alt="" src="'+esc(logoSrc())+'"><span>源源妙想</span><button type="button" class="ba-x" title="'+esc(t('close'))+'">×</button></div>'+
+      '<div class="ba-h">'+ICON_PERSON+'<span>'+esc(t('account'))+'</span></div>'+
+      '<div class="ba-card"><span class="ba-av"></span><div class="ba-info"><div class="ba-nm">'+nameHTML()+'</div>'+
+        (M&&M.username?'<div class="ba-un" dir="ltr">@'+esc(M.username)+'</div>':'')+
+        (EMAIL?'<div class="ba-em" dir="ltr">'+esc(EMAIL)+'</div>':'')+
+        '<div class="ba-lv">'+lvText()+'</div></div>'+
+        '<button type="button" class="ba-ed" title="'+esc(t('edit'))+'">✎</button></div>'+
+      '<div class="ba-gap"></div>'+
+      '<div class="ba-foot"><button type="button" class="ba-out"><svg viewBox="0 0 24 24"><path d="M10 4H6.5A1.5 1.5 0 0 0 5 5.5v13A1.5 1.5 0 0 0 6.5 20H10"/><path d="M14 8l4 4-4 4M18 12H9.5"/></svg><span>'+esc(t('signout'))+'</span></button></div>';
+    paintAv(side.querySelector('.ba-card .ba-av'));
+    side.querySelector('.ba-x').onclick=closeSide;
+    side.querySelector('.ba-ed').onclick=function(){ try{ ZWFLogin.setName(); }catch(e){} };
+    side.querySelector('.ba-out').onclick=function(){ var c=window.ZWFLogin&&ZWFLogin.client; closeSide(); if(c) c.auth.signOut().then(refresh,refresh); };
+  }
+  function openSide(){ buildSide(); renderSide(); requestAnimationFrame(function(){ mask.classList.add('on'); side.classList.add('on'); }); }
+  function closeSide(){ if(!side) return; side.classList.remove('on'); mask.classList.remove('on'); }
+
+  /* ---------- 取账户信息、刷新 ---------- */
+  var rq=0;
+  function refresh(){
+    if(!window.ZWFLogin){ M=null; paintAll(); return; }
+    var my=++rq;
+    ZWFLogin.member(PROD).then(function(m){ if(my!==rq) return; M=m||null;
+      var c=ZWFLogin.client; if(c&&M&&M.level!=='guest') return c.auth.getSession().then(function(r){ var u=r&&r.data&&r.data.session&&r.data.session.user; EMAIL=u&&u.email||''; UID=u&&u.id||''; });
+      EMAIL=''; UID=''; }).then(function(){ if(my!==rq) return; paintAll(); });
+  }
+  function paintAll(){
+    paintAv(ensureBtn());
+    if(side){ if(!M||M.level==='guest') closeSide(); else renderSide(); }
+    kyslBtn();
+  }
+  window.addEventListener('zwf-auth',function(){ refresh(); });
+  window.addEventListener('zwf-name',function(e){ if(M&&e&&e.detail&&typeof e.detail.name==='string') M.name=e.detail.name; paintAll(); });
+  window.addEventListener('zwf-avatar',function(e){ if(M&&e&&e.detail) M.avatar=e.detail.url||''; paintAll(); });
+
+  /* 换语言时侧栏、导入框跟着换 */
+  if(typeof changeLang==='function'){ var _cl2=changeLang; changeLang=function(l){ _cl2(l); try{ paintAll(); if(kd&&kd.classList.contains('on')) kRender(); }catch(e){} }; }
+
+  /* ---------- 跨越丝路导入 ---------- */
+  function canKysl(){ return !!(M&&M.level!=='guest'&&(M.uae||M.admin)); }
+  function kyslBtn(){
+    var bar=document.querySelector('.fr-cvhost .corpus-toolbar'); if(!bar) return;
+    var b=bar.querySelector('.kysl-btn');
+    if(!canKysl()){ if(b) b.remove(); return; }
+    if(!b){ b=document.createElement('button'); b.type='button'; b.className='ct-btn kysl-btn'; var ti=bar.querySelector('#quiz-title-input'); bar.insertBefore(b, ti||bar.firstChild); b.addEventListener('click',kOpen); }
+    b.innerHTML='<span class="uae4" aria-hidden="true"><i></i><i></i><i></i><i></i></span>'+esc(t('kBtn'));
+  }
+  var kd=null, km=null, CAT=null, CUR=null, SEL=null, VER='g', KS=0, Q='', BUSY=false, MSG='';
+  try{ VER=localStorage.getItem('bq.kysl.ver')==='b'?'b':'g'; SEL=localStorage.getItem('bq.kysl.last')||null; }catch(e){}
+  function kBuild(){
+    if(kd) return; km=document.createElement('div'); km.id='kysl-mask'; kd=document.createElement('div'); kd.id='kysl-dlg'; kd.setAttribute('role','dialog');
+    document.body.appendChild(km); document.body.appendChild(kd); km.addEventListener('click',kClose);
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&kd.classList.contains('on')) kClose(); });
+    /* 按住标题栏拖动（中文坊 11-23：弹窗要能拖动），钳在视口内 */
+    var drag=null;
+    kd.addEventListener('pointerdown',function(e){ var h=e.target.closest('.kd-hd'); if(!h||e.target.closest('input,button')) return;
+      var r=kd.getBoundingClientRect(); drag={x:e.clientX-r.left,y:e.clientY-r.top}; kd.style.transform='none'; kd.style.left=r.left+'px'; kd.style.top=r.top+'px'; h.setPointerCapture(e.pointerId); });
+    kd.addEventListener('pointermove',function(e){ if(!drag) return; var w=kd.offsetWidth, hh=kd.offsetHeight;
+      var x=Math.min(Math.max(e.clientX-drag.x, 60-w), innerWidth-60), y=Math.min(Math.max(e.clientY-drag.y,0), innerHeight-50); kd.style.left=x+'px'; kd.style.top=y+'px'; });
+    ['pointerup','pointercancel'].forEach(function(ev){ kd.addEventListener(ev,function(){ drag=null; }); });
+  }
+  function kOpen(){ kBuild(); kd.style.transform=''; kd.style.left=''; kd.style.top=''; km.classList.add('on'); kd.classList.add('on'); MSG=''; kRender();
+    if(!CAT){ var c=window.ZWFLogin&&ZWFLogin.client; if(!c){ MSG=t('kNeedLogin'); return kRender(); }
+      BUSY=true; kRender();
+      c.from('kysl_lessons').select('id,book,n,title,sort').order('sort').then(function(r){ BUSY=false; if(r.error){ MSG=t('kErr'); } else if(!r.data||!r.data.length){ MSG=t('kNone'); } else CAT=r.data; kRender(); if(SEL&&CAT) kPick(SEL); }); }
+    else if(SEL&&!CUR) kPick(SEL); }
+  function kClose(){ if(!kd) return; kd.classList.remove('on'); km.classList.remove('on'); }
+  function kPick(id){ var c=window.ZWFLogin&&ZWFLogin.client; if(!c) return; SEL=id; KS=0; try{ localStorage.setItem('bq.kysl.last',id); }catch(e){}
+    if(CUR&&CUR.id===id) return kRender();
+    BUSY=true; CUR=null; kRender();
+    c.from('kysl_lessons').select('*').eq('id',id).single().then(function(r){ BUSY=false; if(r.error||!r.data){ MSG=t('kErr'); } else { CUR=r.data; MSG=''; } kRender(); }); }
+  function kTitle(d,html){ var zh=String(d.title||'').replace(/[。！？!?.]+$/,''); return (t('kLesson',{n:d.n}))+' '+(html?'<bdi dir="ltr">'+esc(zh)+'</bdi>':zh); }
+  function kData(){ if(!CUR) return null;
+    var ks=KS, ver=VER;
+    var words=(CUR.words||[]).filter(function(w){ return !ks||+w.ks===ks; });
+    var sents=(CUR.sentences||[]).filter(function(s){ return !ks||+s.ks===ks; }).map(function(s){ return ver==='b'&&s.m&&s.m.text?s.m.text:s.text; });
+    return {words:words, sents:sents}; }
+  function kRender(){
+    if(!kd) return;
+    var list='';
+    if(CAT){ var q=Q.trim(), last='';
+      CAT.forEach(function(d){ var lb=kTitle(d); if(q&&lb.indexOf(q)<0&&String(d.title).indexOf(q)<0&&d.book.indexOf(q.toUpperCase())<0) return;
+        if(d.book!==last){ list+='<div class="kd-book" dir="ltr">'+esc(d.book)+'</div>'; last=d.book; }
+        list+='<button type="button" class="kd-ls'+(d.id===SEL?' on':'')+'" data-id="'+esc(d.id)+'"><small dir="ltr">'+esc(d.book)+'·'+d.n+'</small><bdi dir="ltr">'+esc(String(d.title||''))+'</bdi></button>'; }); }
+    var main='';
+    if(BUSY&&!CUR) main='<div class="kd-empty">'+esc(t('kLoading'))+'</div>';
+    else if(!CUR) main='<div class="kd-empty">'+esc(MSG||(CAT?t('kPick'):t('kLoading')))+'</div>';
+    else { var D=kData(); var kss=[]; (CUR.words||[]).concat(CUR.sentences||[]).forEach(function(x){ if(x.ks&&kss.indexOf(+x.ks)<0) kss.push(+x.ks); }); kss.sort();
+      var tagc={'核心':'t1','扩展':'t2','附加':'t3'};
+      main='<div class="kd-tt">'+kTitle(CUR,true)+'<small dir="ltr">'+esc(t('kSource'))+' · '+esc(CUR.book)+' · '+esc(CUR.id)+'</small></div>'+
+        '<div class="kd-row"><span>'+esc(t('kVer'))+'</span><span class="kd-seg" data-k="ver"><button type="button" data-v="g" class="'+(VER==='g'?'on':'')+'">'+esc(t('kGirl'))+'</button><button type="button" data-v="b" class="'+(VER==='b'?'on':'')+'">'+esc(t('kBoy'))+'</button></span>'+
+          (kss.length>1?'<span style="margin-inline-start:12px">'+esc(t('kKs'))+'</span><span class="kd-seg" data-k="ks"><button type="button" data-v="0" class="'+(KS===0?'on':'')+'">'+esc(t('kAll'))+'</button>'+kss.map(function(n){ return '<button type="button" data-v="'+n+'" class="'+(KS===n?'on':'')+'">'+esc(t('kKsN',{n:n}))+'</button>'; }).join('')+'</span>':'')+'</div>'+
+        '<div class="kd-pv"><div class="kd-sub">'+esc(t('kWords'))+' · '+D.words.length+'</div><div class="kd-ws">'+D.words.map(function(w){ return '<span dir="ltr" class="kd-w '+(tagc[w.tag]||'')+'">'+esc(w.w)+'<i>'+esc(w.py||'')+'</i></span>'; }).join('')+'</div>'+
+          '<div class="kd-sub">'+esc(t('kSents'))+' · '+D.sents.length+'</div>'+D.sents.map(function(s){ return '<div class="kd-s" dir="ltr">'+esc(s)+'</div>'; }).join('')+'</div>'+
+        '<div class="kd-ft"><div class="kd-note">'+(MSG?'<span class="kd-msg">'+esc(MSG)+'</span>':esc(t('kNote')))+'</div><button type="button" class="kd-go"'+((D.words.length||D.sents.length)?'':' disabled')+'>'+esc(t('kGo'))+'</button></div>'; }
+    kd.innerHTML='<div class="kd-hd"><b>'+esc(t('kTitle'))+'</b><span class="kd-sp"></span><input type="search" class="kd-q" placeholder="'+esc(t('kSearch'))+'" value="'+esc(Q)+'"><button type="button" class="kd-x" title="'+esc(t('close'))+'">×</button></div>'+
+      '<div class="kd-bd"><div class="kd-list">'+(list||'<div class="kd-empty" style="margin-top:40px">'+esc(CAT?'—':(MSG||t('kLoading')))+'</div>')+'</div><div class="kd-main">'+main+'</div></div>';
+    var sl=kd.querySelector('.kd-ls.on'); if(sl&&!kd._scrolled){ sl.scrollIntoView({block:'center'}); kd._scrolled=1; }
+    kd.querySelector('.kd-x').onclick=kClose;
+    var qi=kd.querySelector('.kd-q'); qi.oninput=function(){ Q=qi.value; var p=qi.selectionStart; kRender(); var n=kd.querySelector('.kd-q'); n.focus(); try{ n.setSelectionRange(p,p); }catch(e){} };
+    [].forEach.call(kd.querySelectorAll('.kd-ls'),function(b){ b.onclick=function(){ kPick(b.dataset.id); }; });
+    [].forEach.call(kd.querySelectorAll('.kd-seg button'),function(b){ b.onclick=function(){ var k=b.parentNode.dataset.k; if(k==='ver'){ VER=b.dataset.v; try{ localStorage.setItem('bq.kysl.ver',VER); }catch(e){} } else KS=+b.dataset.v; kRender(); }; });
+    var go=kd.querySelector('.kd-go'); if(go) go.onclick=kImport;
+  }
+  function kImport(){
+    var D=kData(); if(!D) return;
+    /* 题卷名印在卷子上，是卷面内容：一律用中文，不随界面语言变 */
+    var title='跨越丝路 '+CUR.book+' 第'+CUR.n+'课 '+String(CUR.title||'').replace(/[。！？!?.]+$/,'')+(KS?' · 第'+KS+'课时':'');
+    var text=(D.words.length?D.words.map(function(w){ return w.w; }).join('，')+'\n':'')+D.sents.join('\n');
+    var ti=document.getElementById('quiz-title-input'), ta=document.getElementById('vi-corpus');
+    if(ti){ ti.value=title; ti.dispatchEvent(new Event('input',{bubbles:true})); ti.dispatchEvent(new Event('change',{bubbles:true})); }
+    if(ta){ ta.value=text; ta.dispatchEvent(new Event('input',{bubbles:true})); }
+    window.__bqKyslLast={id:CUR.id, ver:VER, ks:KS, words:D.words};
+    kClose();
+  }
+
+  /* ---------- 启动 ---------- */
+  function boot(){ ensureBtn(); if(hasToken()||/[#&?](login|access_token|code=|token_hash)/.test(location.href)) loadZWF(); }
+  var tries=0, iv=setInterval(function(){ if(document.querySelector('#front-view .fr-top')){ boot(); kyslBtn(); clearInterval(iv); } else if(++tries>120) clearInterval(iv); },500);
+  /* 语料区是打开时才搬进轻搭台的：每次打开后补上导入按钮 */
+  document.addEventListener('click',function(e){ if(e.target.closest&&e.target.closest('.fr-handle')) setTimeout(kyslBtn,60); },true);
+  window.BQ_ACCT={refresh:refresh, open:openSide, kysl:kOpen, _state:function(){ return {M:M,EMAIL:EMAIL,CUR:CUR&&CUR.id}; }};
+})();
+</script>
+
 </body>
 </html>
